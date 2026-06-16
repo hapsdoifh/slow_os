@@ -1,6 +1,6 @@
 CC = riscv64-unknown-elf-gcc
 
-CFLAGS = -march=rv32i -mabi=ilp32 -nostdlib -g -Og
+CFLAGS = -march=rv32i_zicsr -mabi=ilp32 -nostdlib -g -Og
 
 LDFLAGS = -T linker.ld
 
