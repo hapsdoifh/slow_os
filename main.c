@@ -35,7 +35,7 @@ void set_next_timer_interrupt(unsigned long increment)
     *(volatile unsigned int *)(CLINT_MTIMECMP) = future_time & 0xffffffff;
 }
 
-void __attribute__((interrupt("machine"))) trap_handler(void)
+unsigned int trap_handler(unsigned int current_sp)
 {
     unsigned int mcause;
     unsigned int mepc;
@@ -59,12 +59,59 @@ void __attribute__((interrupt("machine"))) trap_handler(void)
         mepc += 4;
         asm volatile("csrw mepc, %0" : : "r"(mepc));
     }
+    return current_sp;
+}
+
+// ------- tasking -------
+typedef struct {
+    unsigned int sp;
+} Task;
+
+#define MAX_TASKS 2
+#define STACK_SIZE 1024
+
+int current_task = 0;
+
+Task tasks[MAX_TASKS];
+unsigned long long task_stacks[MAX_TASKS][STACK_SIZE/8];
+
+void task_a(void)
+{
+    while(1)
+    {
+        uart_putc('A');
+        for(volatile int i = 0; i < 1000000; i++);
+    }
+}
+
+void task_b(void)
+{
+    while(1)
+    {
+        uart_putc('B');
+        for(volatile int i = 0; i < 1000000; i++);
+    }
+}
+
+void init_task(int task_id, void (*task_fn)())
+{
+    //cast address to SP -> unsigned int
+    unsigned int stack_top = (unsigned int)&task_stacks[task_id][STACK_SIZE/8];
+
+    unsigned int initial_sp = stack_top - (32 + 1) * 4; //(32 gen reg + mepc) * 4 byte each
+    
+    tasks[task_id].sp = initial_sp;
+    unsigned int *stack_ptr = (unsigned int *) initial_sp;
+    stack_ptr[0] = (unsigned int)task_fn;
 }
 
 int main()
 {
     uart_puts("Hello World!\n");
-    
+    init_task(0, task_a);
+    init_task(1, task_b);
+
+
     set_next_timer_interrupt(10000000);
     unsigned int mstatus = MSTATUS_MIE_EN;
     unsigned int mie = MIE_MTIE_EN;
