@@ -13,7 +13,7 @@ TARGET = slow_os.elf
 all: $(TARGET)
 
 $(TARGET): $(SRCS)
-	$(CC) $(CFLAGS) $(LDFLAGS) $(SRCS) -o $(TARGET)
+	$(CC) $(CFLAGS) $(LDFLAGS) $(SRCS) -o $(TARGET) -lgcc
 
 run: $(TARGET)
 	$(QEMU) $(QEMU_FLAGS) -kernel $(TARGET)

@@ -35,6 +35,20 @@ void set_next_timer_interrupt(unsigned long increment)
     *(volatile unsigned int *)(CLINT_MTIMECMP) = future_time & 0xffffffff;
 }
 
+
+// ------- tasking -------
+typedef struct {
+    unsigned int sp;
+} Task;
+
+#define MAX_TASKS 3
+#define STACK_SIZE 1024
+
+int current_task = 0;
+
+Task tasks[MAX_TASKS];
+unsigned long long task_stacks[MAX_TASKS][STACK_SIZE/8];
+
 unsigned int trap_handler(unsigned int current_sp)
 {
     unsigned int mcause;
@@ -53,34 +67,24 @@ unsigned int trap_handler(unsigned int current_sp)
     {
         uart_puts("\nTimer Interrupt Occurred!\n");
         set_next_timer_interrupt(10000000);
+        tasks[current_task].sp = current_sp;
+        current_task = (current_task + 1) % MAX_TASKS;
+        current_sp = tasks[current_task].sp;
     }
     else
     {
-        mepc += 4;
-        asm volatile("csrw mepc, %0" : : "r"(mepc));
+        unsigned int cur_mepc = *(unsigned int *)(current_sp);
+        *(unsigned int *)(current_sp) = cur_mepc + 4; 
     }
     return current_sp;
 }
-
-// ------- tasking -------
-typedef struct {
-    unsigned int sp;
-} Task;
-
-#define MAX_TASKS 2
-#define STACK_SIZE 1024
-
-int current_task = 0;
-
-Task tasks[MAX_TASKS];
-unsigned long long task_stacks[MAX_TASKS][STACK_SIZE/8];
 
 void task_a(void)
 {
     while(1)
     {
         uart_putc('A');
-        for(volatile int i = 0; i < 1000000; i++);
+        for(volatile int i = 0; i < 100000; i++);
     }
 }
 
@@ -89,7 +93,7 @@ void task_b(void)
     while(1)
     {
         uart_putc('B');
-        for(volatile int i = 0; i < 1000000; i++);
+        for(volatile int i = 0; i < 100000; i++);
     }
 }
 
@@ -108,7 +112,7 @@ void init_task(int task_id, void (*task_fn)())
 int main()
 {
     uart_puts("Hello World!\n");
-    init_task(0, task_a);
+    init_task(2, task_a);
     init_task(1, task_b);
 
 

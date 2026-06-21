@@ -7,7 +7,7 @@
 _start:
     lui sp, 0x80008
 #trap handling
-    la t0, trap_handler
+    la t0, trap_vector
     csrw mtvec, t0
 
     jal ra, main
@@ -16,6 +16,7 @@ _loop:
     wfi
     j _loop
 
+.align 4
 trap_vector:
     addi sp, sp, -132
 
