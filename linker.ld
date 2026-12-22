@@ -1,23 +1,23 @@
-OUTPUT_ARCH( "riscv" )
-ENTRY( _start )
+OUTPUT_ARCH("riscv")
+ENTRY("_start")
 
 SECTIONS
 {
     . = 0x80000000;
-    .text : {
-        *(.text._start)
-        *(.text .text.*)
-    }
-
-    .rodata : {
-        *(.rodata .rodata.*)
-    }
-
-    .data : {
-        *(.data .data.*)
-    }
-
+    .text : {*(.text)}
+    .data : {*(.data)}
     .bss : {
-        *(.bss .bss.*)
+        . = ALIGN(4);
+        __bss_start = .;
+        *(.bss)
+        . = ALIGN(4);
+        __bss_end = .;
+    }
+    /* 0x4000 = 2^(3*4 + 2) = 16 KB */
+    .stack : {
+        . = ALIGN(16);
+        __stack_start = .;
+        . += 0x4000;
+        __stack_end = .;
     }
 }
