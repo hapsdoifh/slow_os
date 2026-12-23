@@ -1,0 +1,29 @@
+
+create qemu host:
+
+    qemu-system-riscv32 \
+      -machine virt \
+      -cpu rv32,c=false,mmu=true \
+      -m 128M \
+      -nographic \
+      -bios none \
+      -kernel kernel.elf -d int -D qemu.log
+
+objdump decomp:
+
+    riscv64-unknown-elf-objdump -d kernel.elf
+
+decomp device tree:
+    
+    qemu-system-riscv32 -machine virt -machine dumpdtb=virt.dtb
+    dtc -I dtb -O dts -o virt.dts virt.dtb
+    
+    then grep vert.dts for "serial" or "uart" or "periph" whichever needed
+
+
+ld script:
+    
+    . means current offset
+    ; only after assigment operations 
+    can put __stack_start = .;
+    make sure to align(N) normally N=4, 8 ,16 etc
