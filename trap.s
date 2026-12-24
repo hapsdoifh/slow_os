@@ -1,4 +1,5 @@
-.globl .text
+.section .text
+.global _do_trap
 
 _do_trap:
     addi sp, sp, -120
@@ -65,6 +66,8 @@ _do_trap:
     lw x4, 8(sp)
     lw x3, 4(sp)
     lw x1, 0(sp)
+
+	mret
 
 
 

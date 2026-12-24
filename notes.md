@@ -7,7 +7,7 @@ create qemu host:
       -m 128M \
       -nographic \
       -bios none \
-      -kernel kernel.elf -d int -D qemu.log
+      -kernel out/kernel.elf -d int -D qemu.log
 
 objdump decomp:
 
@@ -39,3 +39,14 @@ GDB with QEMU:
         n (after reaching C env)
         b _start, b main
         c (continue)
+
+Timer interrupts:
+    
+    several places:
+    1 - MIE bit of MSTATUS : global enable
+    2 - MIE register 
+        MTIE (m timer interrupt enable) bit of MIE (m interrupt enable) : for enabling timer interrupt
+    3 - MIP register
+        MTIP bit of MIP : check if interrupt pending
+
+    to clear interrupt just write new MTIMECMP which clears MTIP
