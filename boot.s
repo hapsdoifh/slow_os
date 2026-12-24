@@ -22,12 +22,12 @@ call_main:
 
 	# MSTATUS.mie
     csrr t2, mstatus
-	andi t2, t2, 0x8 # 0b1000, (bit 3 MIE enabled)
+	ori t2, t2, 0x8 # 0b1000, (bit 3 MIE enabled)
 	csrw mstatus, t2
 
 	# MIE.mtie
 	csrr t2, mie
-	andi t2, t2, 0x80 # bit 7 set
+	ori t2, t2, 0x80 # bit 7 set
 	csrw mie, t2
 
 	# MTIMECMP 

@@ -35,15 +35,7 @@ void trap_handler()
 }
 
 int main(){
-    unsigned int scratch;
-    __asm__ volatile (  "la %0, _do_trap \n"
-                        "csrw mtvec, %0" 
-                        : "+r" (scratch)
-                        :
-                        : "cc"
-                    );
-    ;
-    
+
     return 0;
 }
 

@@ -7,7 +7,8 @@ create qemu host:
       -m 128M \
       -nographic \
       -bios none \
-      -kernel out/kernel.elf -d int -D qemu.log
+      -kernel out/kernel.elf \
+      -d int -D out/qemu.log
 
 objdump decomp:
 
