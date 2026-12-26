@@ -1,9 +1,5 @@
 #include <stdint.h>
 
-#define UART_BASE_ADDR 0x10000000
-#define UART_WRITE_OFFSET 0x00
-#define UART_READ_OFFSET 0x05
-
 #define MCAUSE_INT_MASK 0x80000000
 #define MTIMECMP_ADDR 0x2004000 
 
@@ -45,6 +41,7 @@ void trap_handler()
             case 7: //mtimer interrupt
 				next_int = *timer_p;
 				next_int += 0x1000;
+				uart_puts("hello\n",6);
 				*timer_p = next_int;
                 schedule_task();
                 break;

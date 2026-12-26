@@ -1,5 +1,4 @@
 #include <stdint.h>
-#include <sys/types.h>
 
 #define UART_BASE_ADDR 0x10000000
 #define UART_WRITE_OFFSET 0x00
@@ -11,10 +10,13 @@ void uart_putc(uint8_t c)
 	*uart_p = c;
 }
 
-void uart_puts(uint_t c)
+void uart_puts(const uint8_t * str_buf, uint32_t size)
 {
-	volatile uint8_t * const uart_p = (volatile uint8_t *) UART_BASE_ADDR; //8 bytes so it's fine
-	
+	// volatile uint8_t * const uart_p = (volatile uint8_t *) UART_BASE_ADDR; //8 bytes so it's fine
+	for(int i = 0; i < size; i++)
+	{
+		uart_putc(str_buf[i]);
+	}
 }
 
 
