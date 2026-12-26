@@ -12,7 +12,7 @@ create qemu host:
 
 objdump decomp:
 
-    riscv64-unknown-elf-objdump -d kernel.elf
+    qemu-system-riscv32 -bios none -machine virt -machine dumpdtb=virt.dtb -cpu rv32 -m 128M
 
 decomp device tree:
     
@@ -20,7 +20,7 @@ decomp device tree:
     dtc -I dtb -O dts -o virt.dts virt.dtb
     
     then grep vert.dts for "serial" or "uart" or "periph" whichever needed
-
+    compatible ns16550a
 
 ld script:
     
